@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Today's Tech Talks</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+        header {
+            background-color: #333;
+            color: #fff;
+            padding: 1em 0;
+            text-align: center;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        #search-section {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        #category-search {
+            width: 70%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px 0 0 4px;
+            font-size: 1em;
+        }
+
+        #search-button {
+            padding: 10px 15px;
+            background-color: #007bff;
+            color: white;
+            border: 1px solid #007bff;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        #search-button:hover {
+            background-color: #0056b3;
+        }
+
+        #schedule-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .talk-card, .break-card {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .talk-card h3, .break-card h3 {
+            margin-top: 0;
+            color: #007bff;
+        }
+
+        .talk-card .speakers, .talk-card .category {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .talk-card .time, .break-card .time {
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .talk-card.filtered-out {
+            display: none;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            #category-search {
+                width: 60%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #search-section {
+                flex-direction: column;
+                align-items: center;
+            }
+            #category-search {
+                width: 90%;
+                border-radius: 4px;
+                margin-bottom: 10px;
+            }
+            #search-button {
+                width: 90%;
+                border-radius: 4px;
+            }
+            main {
+                margin: 10px auto;
+                padding: 0 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Today's Tech Talks</h1>
+    </header>
+    <main>
+        <section id="search-section">
+            <input type="text" id="category-search" placeholder="Search by category...">
+            <button id="search-button">Search</button>
+        </section>
+        <section id="schedule-section">
+            </section>
+    </main>
+
+    <script>
+        const eventSchedule = [
+            {
+                type: 'talk',
+                time: '10:00 AM',
+                title: 'Opening Keynote: The Future of AI',
+                speakers: ['Dr. Ada Lovelace'],
+                category: ['AI', 'Keynote'],
+                duration: '1 hour',
+                description: 'An insightful look into the upcoming trends and ethical considerations in Artificial Intelligence.'
+            },
+            {
+                type: 'talk',
+                time: '11:10 AM',
+                title: 'Quantum Computing: Beyond the Hype',
+                speakers: ['Dr. Alan Turing', 'Dr. Grace Hopper'],
+                category: ['Quantum Computing', 'Physics'],
+                duration: '1 hour',
+                description: 'Demystifying quantum computing, exploring its real-world applications and future potential.'
+            },
+            {
+                type: 'break',
+                time: '12:20 PM',
+                title: 'Lunch Break',
+                duration: '1 hour'
+            },
+            {
+                type: 'talk',
+                time: '01:30 PM',
+                title: 'WebAssembly in Modern Web Development',
+                speakers: ['Linus Torvalds'],
+                category: ['Web Development', 'Performance'],
+                duration: '1 hour',
+                description: 'How WebAssembly is changing the landscape of front-end and back-end web applications.'
+            },
+            {
+                type: 'talk',
+                time: '02:40 PM',
+                title: 'Securing Your Cloud Native Applications',
+                speakers: ['Rear Admiral Grace Hopper'],
+                category: ['Cybersecurity', 'Cloud'],
+                duration: '1 hour',
+                description: 'Best practices and tools for protecting your applications in a cloud-native environment.'
+            },
+            {
+                type: 'talk',
+                time: '03:50 PM',
+                title: 'Generative AI for Creative Content',
+                speakers: ['Sophia Robot'],
+                category: ['AI', 'Generative AI', 'Creativity'],
+                duration: '1 hour',
+                description: 'Explore the exciting world of generative AI and its application in creating art, music, and text.'
+            },
+            {
+                type: 'talk',
+                time: '05:00 PM',
+                title: 'Blockchain and Decentralized Applications',
+                speakers: ['Satoshi Nakamoto'],
+                category: ['Blockchain', 'Decentralized'],
+                duration: '1 hour',
+                description: 'Understanding the fundamentals of blockchain technology and building DApps.'
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const scheduleSection = document.getElementById('schedule-section');
+            const searchInput = document.getElementById('category-search');
+            const searchButton = document.getElementById('search-button');
+
+            function renderSchedule(scheduleToRender) {
+                scheduleSection.innerHTML = ''; // Clear current schedule
+
+                scheduleToRender.forEach(item => {
+                    if (item.type === 'talk') {
+                        const talkCard = document.createElement('div');
+                        talkCard.classList.add('talk-card');
+                        talkCard.innerHTML = `
+                            <span class="time">${item.time}</span>
+                            <h3>${item.title}</h3>
+                            <p class="speakers"><strong>Speakers:</strong> ${item.speakers.join(', ')}</p>
+                            <p class="category"><strong>Category:</strong> ${item.category.join(', ')}</p>
+                            <p class="description">${item.description}</p>
+                        `;
+                        scheduleSection.appendChild(talkCard);
+                    } else if (item.type === 'break') {
+                        const breakCard = document.createElement('div');
+                        breakCard.classList.add('break-card');
+                        breakCard.innerHTML = `
+                            <span class="time">${item.time}</span>
+                            <h3>${item.title}</h3>
+                            <p>Duration: ${item.duration}</p>
+                        `;
+                        scheduleSection.appendChild(breakCard);
+                    }
+                });
+            }
+
+            function filterSchedule() {
+                const searchTerm = searchInput.value.toLowerCase();
+                if (!searchTerm) {
+                    renderSchedule(eventSchedule); // Render full schedule if search is empty
+                    return;
+                }
+
+                const filteredSchedule = eventSchedule.filter(item => {
+                    if (item.type === 'talk' && item.category) {
+                        return item.category.some(cat => cat.toLowerCase().includes(searchTerm));
+                    }
+                    return false;
+                });
+                renderSchedule(filteredSchedule);
+            }
+
+            // Event listeners for search
+            searchButton.addEventListener('click', filterSchedule);
+            searchInput.addEventListener('keyup', (event) => {
+                if (event.key === 'Enter') {
+                    filterSchedule();
+                }
+            });
+
+            // Initial render of the full schedule
+            renderSchedule(eventSchedule);
+        });
+    </script>
+</body>
+</html>
